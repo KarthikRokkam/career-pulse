@@ -1,0 +1,120 @@
+{
+  "spreadsheet_id": "19VXMJnyPP7x7_mz41rc9_k5Ty4K-XbQv-pcgoN1cx_s",
+  "worksheet_name": "All Opportunities",
+  "summary_sheet_name": "Summary",
+  "india_location_keywords": [
+    "india",
+    "hyderabad",
+    "bengaluru",
+    "bangalore",
+    "chennai",
+    "noida",
+    "pune",
+    "gurgaon",
+    "gurugram",
+    "gujarat",
+    "mumbai",
+    "delhi",
+    "remote"
+  ],
+  "role_keywords": [
+    "intern",
+    "graduate",
+    "new grad",
+    "fresher",
+    "entry",
+    "vlsi",
+    "rtl",
+    "asic",
+    "fpga",
+    "verification",
+    "embedded",
+    "hardware",
+    "software",
+    "silicon",
+    "ece",
+    "digital design"
+  ],
+  "workday_portals": [
+    {
+      "org": "Intel India",
+      "url": "https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs",
+      "base_apply_url": "https://intel.wd1.myworkdayjobs.com/en-US/External",
+      "search_text": "India Intern Engineer"
+    },
+    {
+      "org": "NVIDIA India",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs",
+      "base_apply_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite",
+      "search_text": "India Intern"
+    },
+    {
+      "org": "Micron Technology India",
+      "url": "https://micron.wd1.myworkdayjobs.com/wday/cxs/micron/External/jobs",
+      "base_apply_url": "https://micron.wd1.myworkdayjobs.com/en-US/External",
+      "search_text": "India Engineer Intern"
+    },
+    {
+      "org": "NXP Semiconductors",
+      "url": "https://nxp.wd3.myworkdayjobs.com/wday/cxs/nxp/careers/jobs",
+      "base_apply_url": "https://nxp.wd3.myworkdayjobs.com/en-US/careers",
+      "search_text": "India Intern"
+    },
+    {
+      "org": "Cadence Design Systems",
+      "url": "https://cadence.wd1.myworkdayjobs.com/wday/cxs/cadence/External_Careers/jobs",
+      "base_apply_url": "https://cadence.wd1.myworkdayjobs.com/en-US/External_Careers",
+      "search_text": "India Intern"
+    }
+  ],
+  "government_portals": [
+    {
+      "org": "APPSC",
+      "category": "Andhra Pradesh",
+      "url": "https://portal-psc.ap.gov.in/",
+      "keywords": ["notification", "recruitment", "advt", "group", "inspector", "engineer"]
+    },
+    {
+      "org": "TGPSC",
+      "category": "Telangana",
+      "url": "https://www.tgpsc.gov.in/",
+      "keywords": ["notification", "recruitment", "technical", "group", "hall ticket", "key"]
+    },
+    {
+      "org": "DoS / ISRO",
+      "category": "Govt Internship",
+      "url": "https://www.isro.gov.in/InternshipAndProjects.html",
+      "keywords": ["intern", "project trainee", "student", "lpsc", "vssc", "sac", "nrsc"]
+    },
+    {
+      "org": "NABARD",
+      "category": "Central Govt",
+      "url": "https://www.nabard.org/careers-notices1.aspx",
+      "keywords": ["grade a", "grade b", "assistant", "manager", "recruitment", "intern"]
+    },
+    {
+      "org": "OICL",
+      "category": "Central Govt",
+      "url": "https://orientalinsurance.org.in/careers",
+      "keywords": ["administrative officer", "assistant", "recruitment", "scale"]
+    },
+    {
+      "org": "UIIC",
+      "category": "Central Govt",
+      "url": "https://uiic.co.in/careers/recruitment",
+      "keywords": ["assistant", "administrative officer", "recruitment", "notification"]
+    },
+    {
+      "org": "NLC India",
+      "category": "Central Govt",
+      "url": "https://www.nlcindia.in/new_website/careers/CAREER.htm",
+      "keywords": ["trainee", "engineer", "apprentice", "advt", "recruitment"]
+    },
+    {
+      "org": "NHPC",
+      "category": "Central Govt",
+      "url": "https://www.nhpcindia.com/welcome/job",
+      "keywords": ["trainee engineer", "officer", "apprentice", "recruitment"]
+    }
+  ]
+}
