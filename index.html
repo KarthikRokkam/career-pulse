@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerPulse — Govt & Private Jobs and Internships Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    html, body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); }
+    @media (max-width: 1023px) {
+      .sidebar-closed { transform: translateX(-100%); }
+      .sidebar-open { transform: translateX(0); }
+    }
+    .drawer-enter { transform: translateX(0); }
+    .drawer-exit { transform: translateX(100%); }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- App Shell -->
+  <div class="flex h-full overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-out sidebar-closed lg:static lg:translate-x-0 shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm tracking-tight leading-none text-slate-900 dark:text-white">CareerPulse</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Official Portal Hub</div>
+          </div>
+        </div>
+        <button class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" onclick="toggleSidebar(false)" aria-label="Close navigation">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+        <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Workspace</div>
+        <button data-nav="overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="switchView('overview')">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Overview</span>
+        </button>
+        <button data-nav="opportunities" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="switchView('opportunities')">
+          <span class="flex items-center gap-3"><i data-lucide="briefcase" class="w-4 h-4"></i><span>All Opportunities</span></span>
+          <span id="navOppCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+        <button data-nav="tracker" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="switchView('tracker')">
+          <span class="flex items-center gap-3"><i data-lucide="kanban" class="w-4 h-4"></i><span>My Tracker</span></span>
+          <span id="navTrackerCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">0</span>
+        </button>
+        <button data-nav="cutoffs" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="switchView('cutoffs')">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Cutoffs & Alerts</span>
+        </button>
+        <button data-nav="hub" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="switchView('hub')">
+          <i data-lucide="building-2" class="w-4 h-4"></i>
+          <span>Private Careers Hub</span>
+        </button>
+
+        <div class="pt-5 px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quick Filters</div>
+        <button class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" onclick="jumpFilter('URGENT')">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Closing &le; 7 Days</span>
+          <span id="sideUrgentCount" class="font-semibold">0</span>
+        </button>
+        <button class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" onclick="jumpFilter('Central Govt')">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Central Govt</span>
+          <span id="sideCentralCount" class="font-semibold">0</span>
+        </button>
+        <button class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" onclick="jumpFilter('Andhra Pradesh')">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-500"></span>APPSC / AP State</span>
+          <span id="sideApCount" class="font-semibold">0</span>
+        </button>
+        <button class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" onclick="jumpFilter('Telangana')">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>TGPSC / Telangana</span>
+          <span id="sideTgCount" class="font-semibold">0</span>
+        </button>
+        <button class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" onclick="jumpFilter('Govt Internship')">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Govt Internships</span>
+          <span id="sideGovIntCount" class="font-semibold">0</span>
+        </button>
+        <button class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" onclick="jumpFilter('Private')">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Private Jobs & Interns</span>
+          <span id="sidePrivCount" class="font-semibold">0</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70">
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>Data Source</span>
+          <span id="sidebarSyncStatus" class="font-semibold text-amber-600 dark:text-amber-400">Snapshot (Dec 25)</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+          <a href="https://docs.google.com/spreadsheets/d/19VXMJnyPP7x7_mz41rc9_k5Ty4K-XbQv-pcgoN1cx_s/edit" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Open Live Sheet &rarr;</a>
+          <button onclick="openSyncModal()" class="hover:text-slate-700 dark:hover:text-slate-200 underline">Host / Sync</button>
+        </div>
+        <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 leading-relaxed">
+          All Apply links route to official government portals or company careers sites. Local tracking saves automatically.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- Top Header -->
+      <header class="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0 z-20">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <button class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" onclick="toggleSidebar(true)" aria-label="Open navigation">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="globalSearch" type="text" placeholder="Search role, org, skill, exam (e.g. VLSI, UIIC, OICL)..." oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-9 pr-3 py-2 text-sm bg-slate-100/80 dark:bg-slate-800/80 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl outline-none transition-all placeholder:text-slate-400" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="liveSyncBtn" onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold transition-colors" title="Connect Live Google Sheet & Host Website">
+            <span id="liveDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="liveSyncLabel" class="hidden sm:inline text-slate-700 dark:text-slate-200">Live Sync</span>
+          </button>
+          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Add Listing</span>
+          </button>
+          <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors" title="Export filtered opportunities as CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Export CSV</span>
+          </button>
+          <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Toggle color theme" title="Toggle Dark / Light Mode">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Workspace -->
+      <main class="flex-1 overflow-y-auto custom-scrollbar p-4 lg:p-6">
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="space-y-6 max-w-7xl mx-auto">
+          <!-- Intro Banner -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Executive Career Overview</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Active Central, Andhra Pradesh, Telangana recruitments, govt internships & official private careers as of <span class="font-medium text-slate-700 dark:text-slate-300">Dec 25, 2026</span>.</p>
+            </div>
+            <button onclick="switchView('opportunities')" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">
+              Explore all listings <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 lg:p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Active Opportunities</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpiTotalOpp" class="text-2xl lg:text-3xl font-bold mt-2 tracking-tight">0</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Across 5 official sectors</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 lg:p-5 shadow-sm cursor-pointer hover:border-rose-300 dark:hover:border-rose-800 transition-colors" onclick="jumpFilter('URGENT')">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Closing &le; 7 Days</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i data-lucide="alarm-clock" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpiUrgent" class="text-2xl lg:text-3xl font-bold mt-2 tracking-tight text-rose-600 dark:text-rose-400">0</div>
+              <div class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-1 font-medium">Urgent action needed &rarr;</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 lg:p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Verified Vacancies</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpiVacancies" class="text-2xl lg:text-3xl font-bold mt-2 tracking-tight">0</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Excludes rolling private roles</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 lg:p-5 shadow-sm cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors" onclick="switchView('tracker')">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Tracked / Applied</span>
+                <div class="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+              </div>
+              <div id="kpiTracked" class="text-2xl lg:text-3xl font-bold mt-2 tracking-tight">0</div>
+              <div id="kpiAppliedSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 submitted</div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Opportunities by Sector</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Distribution of tracked active listings</p>
+                </div>
+                <span class="text-[11px] px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium">Listings</span>
+              </div>
+              <div class="relative h-64">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Application Deadline Timeline</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Listings grouped by closing window (from Dec 25, 2026)</p>
+                </div>
+                <span class="text-[11px] px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium">Urgency</span>
+              </div>
+              <div class="relative h-64">
+                <canvas id="deadlineChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Urgent Deadlines Strip -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900/60 overflow-hidden shadow-sm">
+            <div class="px-5 py-3.5 bg-rose-50/70 dark:bg-rose-950/30 border-b border-rose-100 dark:border-rose-900/50 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="flame" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
+                <h2 class="text-sm font-semibold text-rose-900 dark:text-rose-200">Urgent Deadlines (Closing Dec 26 – Jan 1, 2027)</h2>
+              </div>
+              <button onclick="jumpFilter('URGENT')" class="text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline">View all</button>
+            </div>
+            <div id="urgentList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+
+          <!-- Featured Official Opportunities -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Top Spotlight Opportunities</h2>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Click any card for full syllabus, fees & cutoffs</span>
+            </div>
+            <div id="spotlightGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: ALL OPPORTUNITIES -->
+        <section id="view-opportunities" class="hidden space-y-5 max-w-7xl mx-auto">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">All Opportunities Directory</h1>
+              <p id="oppSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Showing 0 verified opportunities</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1">
+                <button id="btnViewTable" onclick="setListMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="table" class="w-3.5 h-3.5"></i> Table
+                </button>
+                <button id="btnViewCards" onclick="setListMode('cards')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Cards
+                </button>
+              </div>
+              <button onclick="resetFilters()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors">
+                Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="categoryPills" class="flex flex-wrap gap-2"></div>
+
+          <!-- Secondary Filters Bar -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Type</label>
+              <select id="filterType" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none focus:border-indigo-500">
+                <option value="ALL">All Types</option>
+                <option value="Job">Full-Time Job</option>
+                <option value="Internship">Internship</option>
+                <option value="Apprenticeship">Apprenticeship / JRF</option>
+                <option value="Exam Watch">Exam / Key Watch</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Urgency</label>
+              <select id="filterUrgency" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none focus:border-indigo-500">
+                <option value="ALL">All Windows</option>
+                <option value="URGENT">Closing &le; 7 Days</option>
+                <option value="OPEN">Open (&gt; 7 Days)</option>
+                <option value="ROLLING">Rolling / Periodic</option>
+                <option value="WATCH">Upcoming / Watch</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Qualification / Track</label>
+              <select id="filterTrack" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none focus:border-indigo-500">
+                <option value="ALL">All Tracks</option>
+                <option value="ECE">ECE / EE / VLSI / HW</option>
+                <option value="CS">CS / IT / AI / SW</option>
+                <option value="ANY_GRAD">Any Graduate</option>
+                <option value="DIPLOMA">Diploma / ITI</option>
+                <option value="EXP">Experienced</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">My Status</label>
+              <select id="filterStatus" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none focus:border-indigo-500">
+                <option value="ALL">Any Status</option>
+                <option value="Not Started">Not Started</option>
+                <option value="Saved">Saved</option>
+                <option value="Applied">Applied</option>
+                <option value="Exam / OA">Exam / OA</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Sort By</label>
+              <select id="sortBy" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium outline-none focus:border-indigo-500">
+                <option value="deadline">Deadline (Soonest)</option>
+                <option value="vacancies">Vacancies (High &rarr; Low)</option>
+                <option value="org">Organization (A &rarr; Z)</option>
+                <option value="status">My Status</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div id="tableWrapper" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse min-w-[820px]">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="px-4 py-3">Organization & Post</th>
+                    <th class="px-3 py-3">Category / Type</th>
+                    <th class="px-3 py-3 text-right">Vacancies</th>
+                    <th class="px-3 py-3">Deadline</th>
+                    <th class="px-3 py-3">Eligibility</th>
+                    <th class="px-3 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="oppTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cards Container -->
+          <div id="cardsWrapper" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3"></i>
+            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200">No matching opportunities found</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try clearing a filter or broadening your search term.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors">Clear All Filters</button>
+          </div>
+        </section>
+
+        <!-- VIEW: MY TRACKER -->
+        <section id="view-tracker" class="hidden space-y-5 max-w-7xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">My Application Tracker</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Saved in your browser automatically. Move items across stages as you apply.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportCSV(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Tracked CSV
+              </button>
+              <button onclick="switchView('opportunities')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Track More
+              </button>
+            </div>
+          </div>
+
+          <div id="kanbanBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4"></div>
+        </section>
+
+        <!-- VIEW: CUTOFFS & ALERTS -->
+        <section id="view-cutoffs" class="hidden space-y-6 max-w-7xl mx-auto">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Official Cutoffs & Exam Alerts</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Reference benchmark cutoffs from published notifications alongside closed-registration exam dates.</p>
+          </div>
+
+          <!-- Upcoming Closed-Registration Alerts -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-amber-200 dark:border-amber-900/60 p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">APPSC Alert</span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Feb 21, 2027</span>
+              </div>
+              <h3 class="font-semibold text-sm text-slate-900 dark:text-white">APPSC Group 2 (No. 37/2026)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">720 posts. Registration closed Dec 21, 2026. Watch portal for 7-day correction window (&#8377;100/correction).</p>
+              <a href="https://portal-psc.ap.gov.in/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">portal-psc.ap.gov.in <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">TGPSC Exams</span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Dec 28–30, 2026</span>
+              </div>
+              <h3 class="font-semibold text-sm text-slate-900 dark:text-white">TGPSC Town Planning & Seed Cert</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Town Planning Asst (Dec 28), Asst. Director Town Planning (Dec 29), Seed Certification Officer (Dec 30).</p>
+              <a href="https://www.tgpsc.gov.in/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">tgpsc.gov.in <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-blue-200 dark:border-blue-900/60 p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">Answer Key Watch</span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Held Dec 20, 2026</span>
+              </div>
+              <h3 class="font-semibold text-sm text-slate-900 dark:text-white">TGPRB Constable PWT</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Official preliminary key awaited on tgprb.in. Min qualifying (200): OC/EWS 60, BC 50, SC/ST/ESM/HG 40.</p>
+              <a href="https://www.tgprb.in/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">tgprb.in <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+          </div>
+
+          <!-- Official Cutoffs Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Published Official Cutoff Benchmarks</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Clearly labeled as official historical marks; upcoming 2026–27 cutoffs are published only after exams.</p>
+            </div>
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse min-w-[700px] text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="px-5 py-3">Exam / Authority</th>
+                    <th class="px-4 py-3">Cycle / Scale</th>
+                    <th class="px-4 py-3">UR / OC / EWS</th>
+                    <th class="px-4 py-3">OBC / BC</th>
+                    <th class="px-4 py-3">SC / ST</th>
+                    <th class="px-5 py-3">Notes</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tr>
+                    <td class="px-5 py-3.5 font-semibold">OICL AO (Generalist)</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">2026 Prelims (100)</td>
+                    <td class="px-4 py-3.5 font-medium">UR 78.50 / EWS 77.50</td>
+                    <td class="px-4 py-3.5">78.50</td>
+                    <td class="px-4 py-3.5">SC 72.75 / ST 63.25</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500">Mains (200): UR/OBC 140.50, EWS 137.75, SC 127.25, ST 110.00</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-semibold">OICL AO (Specialist)</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">2024 Prelims / Mains</td>
+                    <td class="px-4 py-3.5 font-medium">IT: 67.25 / 81.00</td>
+                    <td class="px-4 py-3.5">&mdash;</td>
+                    <td class="px-4 py-3.5">&mdash;</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500">Other Engineers UR: 71.25 (Prelims) / 100.50 (Mains)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-semibold">BARC OCES/DGFS</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">2025 CBT (300)</td>
+                    <td class="px-4 py-3.5 font-medium">EE 119 / CE 103</td>
+                    <td class="px-4 py-3.5">&mdash;</td>
+                    <td class="px-4 py-3.5">&mdash;</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500">ME 89, IN 84, MT 180 (shortlisting benchmarks)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-semibold">BHEL ET / ST</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">Historical GATE (100)</td>
+                    <td class="px-4 py-3.5 font-medium">EC 52–60 / EE 55–63</td>
+                    <td class="px-4 py-3.5">&mdash;</td>
+                    <td class="px-4 py-3.5">&mdash;</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500">ME UR historical range: 58–65 out of 100</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-semibold">APPSC Group 2</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">2019 Screening (150)</td>
+                    <td class="px-4 py-3.5 font-medium">OC 81.20</td>
+                    <td class="px-4 py-3.5">A/B/D 81.20, E 77.31, C 66.67</td>
+                    <td class="px-4 py-3.5">SC 78.37 / ST 69.15</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500">2024 numerical cutoff not officially published</td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-3.5 font-semibold">TGPRB Constable PWT</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">Min Qualifying (200)</td>
+                    <td class="px-4 py-3.5 font-medium">OC / EWS 60</td>
+                    <td class="px-4 py-3.5">BC 50</td>
+                    <td class="px-4 py-3.5">SC/ST/ESM/HG 40</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500">Minimum qualifying floor, not final merit cutoff</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PRIVATE CAREERS HUB -->
+        <section id="view-hub" class="hidden space-y-5 max-w-7xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Verified Official Careers Hub</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Direct links to semiconductor, hardware, VLSI, and software company career portals — no third-party aggregators.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" placeholder="Filter company or domain..." oninput="renderCareersHub(this.value)" class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <div id="careersHubGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden" onclick="closeDrawer()"></div>
+  <aside id="detailDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-out drawer-exit">
+    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
+      <div class="min-w-0">
+        <div id="drawerBadges" class="flex flex-wrap gap-1.5 mb-2"></div>
+        <h2 id="drawerTitle" class="text-lg font-bold text-slate-900 dark:text-white leading-snug"></h2>
+        <p id="drawerOrg" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+      </div>
+      <button onclick="closeDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" aria-label="Close drawer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div id="drawerBody" class="flex-1 overflow-y-auto custom-scrollbar px-6 py-5 space-y-5 text-sm"></div>
+    <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex items-center justify-between gap-3 shrink-0">
+      <button id="drawerDeleteBtn" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">Delete Custom</button>
+      <div class="flex items-center gap-2 ml-auto">
+        <button onclick="closeDrawer()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Close</button>
+        <a id="drawerApplyBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+          Apply on Official Portal <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ADD CUSTOM LISTING MODAL -->
+  <div id="addModalBackdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Add Custom Job or Internship</h3>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="addForm" onsubmit="submitCustomListing(event)" class="p-5 space-y-3.5 overflow-y-auto custom-scrollbar text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Organization *</label>
+            <input name="org" required placeholder="e.g. Texas Instruments" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Post / Role Title *</label>
+            <input name="title" required placeholder="e.g. Digital Design Intern" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
+            <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none">
+              <option value="Private">Private</option>
+              <option value="Central Govt">Central Govt</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Govt Internship">Govt Internship</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Type</label>
+            <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none">
+              <option value="Internship">Internship</option>
+              <option value="Job">Job</option>
+              <option value="Apprenticeship">Apprenticeship</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Deadline Date</label>
+            <input name="deadlineISO" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Official Apply URL *</label>
+            <input name="applyUrl" type="url" required placeholder="https://careers.company.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Pay / Stipend</label>
+            <input name="pay" placeholder="e.g. ₹60,000/mo or Level 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Qualification / Notes</label>
+          <textarea name="qualification" rows="2" placeholder="e.g. B.Tech ECE/EE, Verilog, Digital Design" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save Opportunity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIVE SYNC & WEBSITE HOSTING MODAL -->
+  <div id="syncModalBackdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Live Google Sheet Sync & Website Hosting</h3>
+        </div>
+        <button onclick="closeSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar text-xs">
+        <div id="syncStatusBox" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 leading-relaxed">
+          Connected to your <strong>CareerPulse Live Tracker</strong> Google Sheet (auto-updated daily at 9:00 AM IST).
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Google Sheet ID or Published CSV URL</label>
+          <input id="sheetSourceInput" type="text" placeholder="Sheet ID or https://docs.google.com/.../pub?output=csv"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Default: your CareerPulse Live Tracker Sheet. Make sure it is shared as <em>Anyone with the link can view</em> or published to web as CSV.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveAndSyncSheet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Live Data Now
+          </button>
+          <a href="https://docs.google.com/spreadsheets/d/19VXMJnyPP7x7_mz41rc9_k5Ty4K-XbQv-pcgoN1cx_s/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-slate-700 dark:text-slate-200">
+            Open Sheet <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-xs font-bold text-slate-900 dark:text-white">Publish as Your Own Free Website (2 Minutes)</div>
+          <ol class="list-decimal pl-4 space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li>Open your <strong>CareerPulse Live Tracker</strong> Sheet &rarr; click <strong>Share &rarr; Anyone with the link (Viewer)</strong> (or <strong>File &rarr; Share &rarr; Publish to web &rarr; All Opportunities &rarr; CSV</strong>).</li>
+            <li>Download this dashboard file and rename it to <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">index.html</code>.</li>
+            <li>Drop the folder into <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline font-semibold">Netlify Drop</a> or push to <strong>GitHub Pages</strong> (or paste into <strong>Google Sites &rarr; Embed Code</strong>) to get your permanent live website URL.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+      <span id="toastMsg">Saved</span>
+    </div>
+  </div>
+
+<script>
+  const TODAY_ISO = '2026-12-25';
+  const STORAGE_KEY_STATUS = 'careerpulse_status_v1';
+  const STORAGE_KEY_NOTES = 'careerpulse_notes_v1';
+  const STORAGE_KEY_CUSTOM = 'careerpulse_custom_v1';
+  const STORAGE_KEY_THEME = 'careerpulse_theme_v1';
+
+  const BASE_OPPORTUNITIES = [
+    // CENTRAL GOVT JOBS
+    {
+      id: 'nhpc-te-2026',
+      org: 'NHPC & NHDC',
+      title: 'Trainee Engineer (EE / Civil / ME)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 205,
+      deadlineISO: '2026-12-26',
+      deadlineLabel: 'Dec 26, 2026 (5:00 PM)',
+      urgency: 'URGENT',
+      tracks: ['ECE'],
+      featured: false,
+      applyUrl: 'https://www.nhpcindia.com',
+      pay: '₹50,000–₹1,60,000 scale',
+      qualification: 'Full-time B.E./B.Tech (EE 88, Civil 64, ME 53); 60% Gen, 50% SC/ST/PwBD.',
+      ageLimit: 'Max 30 yrs (relaxation as per govt norms)',
+      fee: '₹708 (UR/EWS/OBC-NCL); Exempt (SC/ST/PwBD/Women/ESM)',
+      pattern: 'GATE 2025/2026 (75%) + Group Discussion (5%) + Personal Interview (20%). 4-yr service bond.',
+      cutoff: 'No separate CBT cutoff; shortlisted via GATE 2025/2026 score.',
+      advt: 'NH/Talent Acquisition/07/2026'
+    },
+    {
+      id: 'icg-ac-2028',
+      org: 'Indian Coast Guard',
+      title: 'Assistant Commandant (2028 Batch — GD & Tech)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 170,
+      deadlineISO: '2026-12-27',
+      deadlineLabel: 'Dec 27, 2026 (11:30 PM)',
+      urgency: 'URGENT',
+      tracks: ['ECE', 'ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://testbook.com/news/indian-coast-guard-assistant-commandant-recruitment-2026-27/',
+      pay: 'Level-10 (₹56,100 basic)',
+      qualification: 'Technical (30): B.E./B.Tech (ECE/Electronics/EE/Mech/Marine/Naval Arch). GD (140): Degree + 12th Maths/Physics.',
+      ageLimit: '21–25 yrs (Jul 2, 2002 – Jul 1, 2006)',
+      fee: '₹550 (SC/ST exempt)',
+      pattern: 'CGCAT Exam on Jan 16, 2027 (100 Q / 400 M, 2 hrs).',
+      cutoff: 'Not yet published for 2028 batch.',
+      advt: '2028 Batch Notification'
+    },
+    {
+      id: 'bhel-et-st-2026',
+      org: 'BHEL',
+      title: 'Engineer Executive Trainee (200) & Supervisor Trainee (215)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 415,
+      deadlineISO: '2026-12-28',
+      deadlineLabel: 'Dec 28, 2026',
+      urgency: 'URGENT',
+      tracks: ['ECE', 'DIPLOMA'],
+      featured: true,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'PSU Executive / Supervisory Grade',
+      qualification: 'B.Tech (ET) / Diploma (ST) in ME/EE/EC/CE/CH/IN.',
+      ageLimit: 'Max 27 yrs (UR)',
+      fee: 'Check official BHEL notification',
+      pattern: 'GATE 2026 score-based shortlisting + Interview (ET).',
+      cutoff: 'Historical UR cutoffs (out of 100): EC 52–60, EE 55–63, ME 58–65.',
+      advt: 'BHEL ET/ST 2026'
+    },
+    {
+      id: 'bob-ai-cs-2026',
+      org: 'Bank of Baroda',
+      title: 'Manager (AI Engineer & CS)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 105,
+      deadlineISO: '2026-12-28',
+      deadlineLabel: 'Dec 28, 2026',
+      urgency: 'URGENT',
+      tracks: ['CS', 'EXP'],
+      featured: false,
+      applyUrl: 'https://www.bankofbaroda.bank.in',
+      pay: '₹64,820–₹93,960 basic',
+      qualification: 'Full-time B.E./B.Tech/M.E./M.Tech/MCA (CS/IT/AI/DS) + 3 yrs experience (103 AI posts).',
+      ageLimit: '23–33 yrs',
+      fee: '₹850 (Gen/OBC/EWS); ₹175 (SC/ST/PwBD/ESM/Women)',
+      pattern: 'Shortlisting + Personal Interview / Assessment.',
+      cutoff: 'Not published (experience-based role).',
+      advt: 'BOB/HRM/REC/ADVT/2026/22'
+    },
+    {
+      id: 'bel-sae-2026',
+      org: 'Bharat Electronics (BEL)',
+      title: 'Senior Assistant Engineer',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 7,
+      deadlineISO: '2026-12-29',
+      deadlineLabel: 'Dec 29, 2026',
+      urgency: 'URGENT',
+      tracks: ['ECE', 'EXP'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'BEL Executive Scale',
+      qualification: 'Check official BEL portal for discipline-specific eligibility.',
+      ageLimit: 'As per BEL norms',
+      fee: 'Check official BEL notification',
+      pattern: 'Written test / Interview per BEL advt.',
+      cutoff: 'Not published.',
+      advt: 'BEL SAE 2026'
+    },
+    {
+      id: 'bom-go-2026',
+      org: 'Bank of Maharashtra',
+      title: 'Generalist Officer (Scale II)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 500,
+      deadlineISO: '2026-12-31',
+      deadlineLabel: 'Dec 31, 2026',
+      urgency: 'URGENT',
+      tracks: ['ANY_GRAD', 'EXP'],
+      featured: false,
+      applyUrl: 'https://bankofmaharashtra.bank.in',
+      pay: '₹64,820–₹93,960 basic',
+      qualification: 'Graduation + 3 yrs bank officer experience.',
+      ageLimit: '22–35 yrs',
+      fee: '₹1,180 (UR/EWS/OBC); ₹118 (SC/ST/PwBD)',
+      pattern: 'Exam: 150 Q / 150 M (90 Prof Knowledge) + 100 M Interview.',
+      cutoff: 'Min qualifying: 50% UR/EWS, 45% reserved.',
+      advt: 'Scale II GO 2026'
+    },
+    {
+      id: 'icar-asrb-2026',
+      org: 'ICAR ASRB',
+      title: 'Technical Assistant (T-3 / T-4)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 1393,
+      deadlineISO: '2026-12-31',
+      deadlineLabel: 'Dec 31, 2026',
+      urgency: 'URGENT',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Level-5 / Level-6 (Check official PDF)',
+      qualification: 'Check official ASRB portal for exact post-wise qualification details.',
+      ageLimit: 'Check official ASRB portal',
+      fee: 'Check official ASRB portal',
+      pattern: 'Check official ASRB portal for CBT pattern.',
+      cutoff: 'Not yet published.',
+      advt: 'ICAR ASRB T-3/T-4'
+    },
+    {
+      id: 'drdo-arde-app-2026',
+      org: 'DRDO ARDE',
+      title: 'Apprenticeship Training',
+      category: 'Central Govt',
+      type: 'Apprenticeship',
+      vacancies: 105,
+      deadlineISO: '2027-01-01',
+      deadlineLabel: 'Jan 1, 2027',
+      urgency: 'URGENT',
+      tracks: ['ECE', 'DIPLOMA'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Govt Apprenticeship Stipend',
+      qualification: 'Check official DRDO ARDE notification for eligible trades/branches.',
+      ageLimit: 'As per Apprenticeship Act norms',
+      fee: 'Nil / Check official portal',
+      pattern: 'Merit / Interview-based selection.',
+      cutoff: 'Not published.',
+      advt: 'DRDO ARDE App. 2026'
+    },
+    {
+      id: 'bel-te-2027',
+      org: 'Bharat Electronics (BEL)',
+      title: 'Trainee Engineer-I',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 25,
+      deadlineISO: '2027-01-06',
+      deadlineLabel: 'Jan 6, 2027',
+      urgency: 'OPEN',
+      tracks: ['ECE', 'CS'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Fixed-term PSU Engineer Pay',
+      qualification: 'B.E./B.Tech in relevant engineering branch (check BEL portal).',
+      ageLimit: 'Check official BEL portal',
+      fee: 'Check official BEL portal',
+      pattern: 'Written test / Interview per BEL advt.',
+      cutoff: 'Not published.',
+      advt: 'BEL TE-I 2026-27'
+    },
+    {
+      id: 'nlc-app-2027',
+      org: 'NLC India',
+      title: 'Trade / Graduate / Technician Apprentices',
+      category: 'Central Govt',
+      type: 'Apprenticeship',
+      vacancies: 544,
+      deadlineISO: '2027-01-06',
+      deadlineLabel: 'Jan 6, 2027',
+      urgency: 'OPEN',
+      tracks: ['ECE', 'DIPLOMA'],
+      featured: false,
+      applyUrl: 'https://www.nlcindia.in',
+      pay: 'Apprenticeship Stipend',
+      qualification: 'Check official NLC India portal for branch/trade breakdown.',
+      ageLimit: 'As per NATS/NAPS norms',
+      fee: 'Nil / Check official portal',
+      pattern: 'Merit-based shortlisting.',
+      cutoff: 'Not published.',
+      advt: 'NLC Apprentices 2026-27'
+    },
+    {
+      id: 'ippb-dep-2027',
+      org: 'India Post Payments Bank (IPPB)',
+      title: 'Deputation Recruitment (Various Posts)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 285,
+      deadlineISO: '2027-01-10',
+      deadlineLabel: 'Jan 10, 2027',
+      urgency: 'OPEN',
+      tracks: ['EXP', 'ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Deputation scale',
+      qualification: 'Serving officers meeting deputation eligibility.',
+      ageLimit: 'Check official IPPB advt',
+      fee: '₹750',
+      pattern: 'Shortlisting + Interview.',
+      cutoff: 'Not published.',
+      advt: 'IPPB Deputation 2026-27'
+    },
+    {
+      id: 'nabard-ga-2026',
+      org: 'NABARD',
+      title: 'Assistant Manager (Grade A — RDBS / Rajbhasha / P&S)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 158,
+      deadlineISO: '2027-01-11',
+      deadlineLabel: 'Jan 11, 2027',
+      urgency: 'OPEN',
+      tracks: ['ANY_GRAD', 'ECE', 'CS'],
+      featured: false,
+      applyUrl: 'https://www.nabard.org',
+      pay: 'Grade A Officer Scale',
+      qualification: 'RDBS General: Grad 60% (55% SC/ST/PwBD) or PG 55%. Computer/IT: B.E./B.Tech CS/IT/ECE/E&TC/DS/AI&ML 60%.',
+      ageLimit: '21–30 yrs (RDBS/Rajbhasha); 25–40 yrs (P&S)',
+      fee: '₹850 (UR/OBC/EWS); ₹150 (SC/ST/PwBD) excl. GST',
+      pattern: 'Phase I Feb 1, 2027 (200 M / 120 min, -0.25 neg; Merit: GA 20 + ESI 40 + ARD 40); Phase II (200 M); Psychometric + Interview (50 M).',
+      cutoff: 'Official 2026 cutoff not yet published.',
+      advt: 'NABARD Grade A 2026'
+    },
+    {
+      id: 'oicl-ao-2026',
+      org: 'OICL',
+      title: 'Administrative Officer (Scale I — 200 Gen + 396 Spec)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 596,
+      deadlineISO: '2027-01-12',
+      deadlineLabel: 'Dec 29 – Jan 12, 2027',
+      urgency: 'OPEN',
+      tracks: ['ANY_GRAD', 'ECE', 'CS'],
+      featured: true,
+      applyUrl: 'https://orientalinsurance.org.in/careers',
+      pay: '₹50,925 basic (~₹85,000 gross metro)',
+      qualification: 'Generalist: Grad/PG 60% (55% SC/ST). Specialist: Engg/IT/MCA, Accounts/CA/CMA, Law, MBBS/BDS, Actuarial.',
+      ageLimit: '21–30 yrs (OBC +3, SC/ST +5, PwBD +10)',
+      fee: '₹1,000 (UR/OBC/EWS); ₹250 (SC/ST/PwBD) incl. GST',
+      pattern: 'Prelims Jan 25, 2027 (100 M/60 min: Eng 30, Reas 35, Quant 35); Mains Mar 7, 2027 (200 Obj + 30 Desc). Merit: 80% Mains + 20% Interview.',
+      cutoff: '2026 Gen Prelims (100): UR/OBC 78.50, EWS 77.50, SC 72.75, ST 63.25. Mains (200): UR/OBC 140.50. 2024 Spec UR: IT 67.25/81.00; Other Engg 71.25/100.50.',
+      advt: 'OICL AO 2026–27'
+    },
+    {
+      id: 'barc-oces-2027',
+      org: 'BARC (DAE)',
+      title: 'OCES / DGFS 2027 — Scientific Officer (Group A)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 150,
+      deadlineISO: '2027-01-12',
+      deadlineLabel: 'Jan 12, 2027',
+      urgency: 'OPEN',
+      tracks: ['ECE', 'CS'],
+      featured: true,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: '₹74,000/mo training stipend',
+      qualification: 'B.E./B.Tech/M.Sc. with 60% aggregate in eligible discipline.',
+      ageLimit: 'Max 26 yrs (Gen)',
+      fee: '₹500 (Gen/OBC male); Exempt (Women/SC/ST/PwD/Transgender)',
+      pattern: 'GATE 2025/26/27 score OR Online CBT Mar 13–14, 2027 (100 Q / 300 M) + Interview.',
+      cutoff: '2025 CBT cutoffs (300): EE 119, CE 103, ME 89, IN 84, MT 180.',
+      advt: 'OCES/DGFS-2027 (~150 posts)'
+    },
+    {
+      id: 'uiic-asst-2026',
+      org: 'UIIC',
+      title: 'Assistant (incl. TS: 16, AP: 11)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 400,
+      deadlineISO: '2027-01-14',
+      deadlineLabel: 'Dec 26 – Jan 14, 2027',
+      urgency: 'OPEN',
+      tracks: ['ANY_GRAD'],
+      featured: true,
+      applyUrl: 'https://uiic.co.in',
+      pay: '₹36,290 basic (~₹50,000 gross metro)',
+      qualification: 'Any Graduate (as of Nov 30, 2026) + regional language proficiency (Telugu mandatory for AP/TS). Apply 1 State/UT only.',
+      ageLimit: '21–30 yrs (OBC +3, SC/ST +5, PwBD +10)',
+      fee: '₹1,000 + GST (Others); ₹250 + GST (SC/ST/PwBD/UIIC staff)',
+      pattern: 'Prelims Feb 20, 2027 (100 M/60 min: Eng 30, Reas 35, Num 35, -0.25 neg); Mains (250 M/120 min: Eng, Reas, Num, GA/Fin, Comp) + RLT.',
+      cutoff: 'Cutoffs determined post-exam.',
+      advt: 'HO:HRM:REC:ASST:1:2026'
+    },
+    {
+      id: 'er-app-2027',
+      org: 'Eastern Railway',
+      title: 'Act Apprentices',
+      category: 'Central Govt',
+      type: 'Apprenticeship',
+      vacancies: 3304,
+      deadlineISO: '2027-01-21',
+      deadlineLabel: 'Jan 21, 2027',
+      urgency: 'OPEN',
+      tracks: ['DIPLOMA'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Railway Apprentice Stipend',
+      qualification: '10th + ITI in notified trade (check official Eastern Railway RRC portal).',
+      ageLimit: 'Check official RRC notification',
+      fee: 'Check official RRC notification',
+      pattern: 'Merit-based selection on academic marks.',
+      cutoff: 'Not yet published.',
+      advt: 'ER Apprentices 2026-27'
+    },
+    {
+      id: 'drdo-cabs-jrf-2027',
+      org: 'DRDO CABS',
+      title: 'Junior Research Fellow (JRF)',
+      category: 'Central Govt',
+      type: 'Apprenticeship',
+      vacancies: 18,
+      deadlineISO: '2027-01-24',
+      deadlineLabel: 'Jan 24, 2027',
+      urgency: 'OPEN',
+      tracks: ['ECE', 'CS'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'DRDO JRF Fellowship',
+      qualification: 'Engineering / Science post with GATE/NET as per DRDO CABS advt.',
+      ageLimit: 'Check official DRDO CABS advt',
+      fee: 'Nil / Check official advt',
+      pattern: 'Walk-in / Interview per official notification.',
+      cutoff: 'Not published.',
+      advt: 'DRDO CABS JRF'
+    },
+    {
+      id: 'nlc-jet-2027',
+      org: 'NLC India',
+      title: 'Junior Engineer Trainee (Electrical, S1 Grade)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 74,
+      deadlineISO: '2027-01-29',
+      deadlineLabel: 'Dec 30 – Jan 29, 2027',
+      urgency: 'OPEN',
+      tracks: ['ECE', 'DIPLOMA'],
+      featured: false,
+      applyUrl: 'https://www.nlcindia.in',
+      pay: '₹31,000–₹1,00,000 (S1 Grade)',
+      qualification: '3-yr Diploma EE/EEE (60% UR/EWS/OBC-NCL, 50% SC/ST) + compulsory Tamil.',
+      ageLimit: 'Max 30 UR/EWS, 33 OBC-NCL, 35 SC/ST (Dec 1, 2026)',
+      fee: '₹595 (UR/EWS/OBC-NCL); ₹295 (SC/ST/PwBD/ESM)',
+      pattern: '120-min CBT, 100 M (30 Aptitude + 70 EE Core), NO negative marking.',
+      cutoff: 'Min qualifying: 50% UR/EWS, 40% SC/ST/OBC-NCL.',
+      advt: 'Advt. 08/2026 (Neyveli, TN)'
+    },
+    {
+      id: 'crpf-para-2027',
+      org: 'CRPF',
+      title: 'Paramedical Staff Recruitment',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 502,
+      deadlineISO: '2027-01-30',
+      deadlineLabel: 'Jan 30, 2027',
+      urgency: 'OPEN',
+      tracks: ['DIPLOMA', 'ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Central Armed Police Pay Scale',
+      qualification: 'Check official CRPF portal for post-wise medical/paramedical criteria.',
+      ageLimit: 'Check official CRPF portal',
+      fee: 'Check official CRPF portal',
+      pattern: 'PST/PET + Written Exam + Trade Test + Medical.',
+      cutoff: 'Not yet published.',
+      advt: 'CRPF Paramedical 2026-27'
+    },
+    {
+      id: 'esic-imo-2027',
+      org: 'ESIC',
+      title: 'Insurance Medical Officer (IMO)',
+      category: 'Central Govt',
+      type: 'Job',
+      vacancies: 871,
+      deadlineISO: '2027-02-01',
+      deadlineLabel: 'Feb 1, 2027',
+      urgency: 'OPEN',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Level-10 Medical Officer Scale',
+      qualification: 'MBBS (check official ESIC portal).',
+      ageLimit: 'Check official ESIC portal',
+      fee: 'Check official ESIC portal',
+      pattern: 'Written test + Interview per official advt.',
+      cutoff: 'Not yet published.',
+      advt: 'ESIC IMO 2026-27'
+    },
+
+    // ANDHRA PRADESH
+    {
+      id: 'appsc-royalty-2026',
+      org: 'APPSC',
+      title: 'Royalty Inspector (A.P. Mines & Geology)',
+      category: 'Andhra Pradesh',
+      type: 'Job',
+      vacancies: 9,
+      deadlineISO: '2027-01-18',
+      deadlineLabel: 'Dec 24 – Jan 18, 2027',
+      urgency: 'OPEN',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://portal-psc.ap.gov.in/',
+      pay: '₹45,830–₹1,30,580',
+      qualification: 'B.Sc. Geology + exp OR M.Sc. Geology / Applied Geology (CZ-I: 3, CZ-II: 6).',
+      ageLimit: '18–44 yrs (as of Jul 1, 2026)',
+      fee: '₹250 processing + ₹120 exam (₹370 Gen/other-state)',
+      pattern: 'CBRT (Computer Based Recruitment Test) + CPT.',
+      cutoff: 'Not yet published.',
+      advt: 'No. 33/2026'
+    },
+    {
+      id: 'appsc-g2-watch',
+      org: 'APPSC',
+      title: 'Group 2 Services (Closed Reg — Exam Watch)',
+      category: 'Andhra Pradesh',
+      type: 'Exam Watch',
+      vacancies: 720,
+      deadlineISO: '2027-02-21',
+      deadlineLabel: 'Exam: Feb 21, 2027',
+      urgency: 'WATCH',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://portal-psc.ap.gov.in/',
+      pay: 'AP State Group 2 Pay Matrix',
+      qualification: 'Registration closed Dec 21, 2026. Watch for 7-day correction window (₹100/correction).',
+      ageLimit: 'Closed',
+      fee: 'Closed (₹100 per correction if window opens)',
+      pattern: 'Screening Test Feb 21, 2027 (150 MCQs / 150 M).',
+      cutoff: '2019 Screening (150): OC & BC-A/B/D 81.20, SC 78.37, BC-E 77.31, ST 69.15, BC-C 66.67. (2024 not published.)',
+      advt: 'No. 37/2026'
+    },
+
+    // TELANGANA
+    {
+      id: 'tgpsc-tech-2026',
+      org: 'TGPSC',
+      title: 'Technical Posts (State / Zonal / District)',
+      category: 'Telangana',
+      type: 'Job',
+      vacancies: 235,
+      deadlineISO: '2027-01-20',
+      deadlineLabel: 'Dec 23 – Jan 20, 2027 (5 PM)',
+      urgency: 'OPEN',
+      tracks: ['ECE', 'DIPLOMA'],
+      featured: true,
+      applyUrl: 'https://www.tgpsc.gov.in/',
+      pay: '₹26,000–₹96,000 basic',
+      qualification: 'Technical degree/diploma per specific post (apply via OTR on tgpsc.gov.in).',
+      ageLimit: '18–44 yrs',
+      fee: 'Processing ₹1,000 (OC/BC), ₹500 (SC/ST/PwD) + Exam ₹80 (unemployed exempt)',
+      pattern: 'Tentative Exam: April 2027 (OMR/CBRT; Hyd, Karimnagar, Khammam, Warangal, Nizamabad).',
+      cutoff: 'Not yet published.',
+      advt: 'No. 08/G/MS/2026'
+    },
+    {
+      id: 'tgpsc-upcoming-watch',
+      org: 'TGPSC',
+      title: 'Town Planning Asst / AD Town Planning / Seed Cert Officer',
+      category: 'Telangana',
+      type: 'Exam Watch',
+      vacancies: null,
+      deadlineISO: '2026-12-28',
+      deadlineLabel: 'Exams: Dec 28–30, 2026',
+      urgency: 'WATCH',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://www.tgpsc.gov.in/',
+      pay: 'TG State Scale',
+      qualification: 'Scheduled exams: Town Planning Asst (Dec 28), AD Town Planning (Dec 29), Seed Cert Officer (Dec 30).',
+      ageLimit: 'Closed',
+      fee: 'Closed',
+      pattern: 'Check hall tickets on tgpsc.gov.in.',
+      cutoff: 'Awaited post-exam.',
+      advt: 'TGPSC Exam Schedule'
+    },
+    {
+      id: 'tgprb-key-watch',
+      org: 'TGPRB',
+      title: 'Police Constable PWT (Preliminary Key Watch)',
+      category: 'Telangana',
+      type: 'Exam Watch',
+      vacancies: null,
+      deadlineISO: '2027-01-31',
+      deadlineLabel: 'Held Dec 20 — Key Awaited',
+      urgency: 'WATCH',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://www.tgprb.in/',
+      pay: 'TG Police Scale',
+      qualification: 'Exam conducted Dec 20, 2026. Monitor tgprb.in for preliminary answer key.',
+      ageLimit: 'Closed',
+      fee: 'Closed',
+      pattern: '200 Marks Preliminary Written Test.',
+      cutoff: 'Min qualifying (200): OC/EWS 60, BC 50, SC/ST/ESM/HG 40.',
+      advt: 'TGPRB PWT 2026'
+    },
+
+    // GOVT INTERNSHIPS
+    {
+      id: 'drdo-hemrl-int',
+      org: 'DRDO HEMRL',
+      title: 'Paid Engineering & Science Internship',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: 40,
+      deadlineISO: '2026-12-27',
+      deadlineLabel: 'Dec 27, 2026',
+      urgency: 'URGENT',
+      tracks: ['ECE', 'CS'],
+      featured: false,
+      applyUrl: 'https://www.indgovtjobs.in/2015/10/Government-Jobs.html',
+      pay: 'Paid (stipend per HEMRL advt)',
+      qualification: 'Engineering / Science students meeting HEMRL eligibility.',
+      ageLimit: 'Student cohort',
+      fee: 'Free',
+      pattern: 'Shortlisting / Academic merit.',
+      cutoff: 'Not applicable.',
+      advt: 'DRDO HEMRL 40 Posts'
+    },
+    {
+      id: 'isro-intern-2027',
+      org: 'DoS / ISRO',
+      title: 'Internship & Student Project Trainee Scheme',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-03-15',
+      deadlineLabel: 'Rolling / Centre-specific (e.g. LPSC Feb 16–Mar 15)',
+      urgency: 'ROLLING',
+      tracks: ['ECE', 'CS'],
+      featured: true,
+      applyUrl: 'https://www.isro.gov.in/InternshipAndProjects.html',
+      pay: 'Unpaid in most centres',
+      qualification: 'Indian UG/PG/PhD (Sci/Tech, min 60% or 6.32 CGPA; BE/BTech completed 6th sem for project trainee).',
+      ageLimit: 'Enrolled students',
+      fee: 'Free',
+      pattern: '45 days max (internship) / 45–120 days (project trainee). Centre-wise merit review.',
+      cutoff: 'Min 60% / 6.32 CGPA threshold.',
+      advt: 'ISRO/DoS Scheme'
+    },
+    {
+      id: 'niti-intern-2027',
+      org: 'NITI Aayog',
+      title: 'NITI Aayog Internship Scheme',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-01-10',
+      deadlineLabel: '1st–10th of every month',
+      urgency: 'ROLLING',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://workforindia.niti.gov.in/intern/InternshipEntry/homepage.aspx',
+      pay: 'Unpaid',
+      qualification: 'UG (2 yrs completed) / PG / PhD students.',
+      ageLimit: 'Enrolled students',
+      fee: 'Free',
+      pattern: '6 weeks to 6 months duration. Monthly application window (1st–10th).',
+      cutoff: 'Not applicable.',
+      advt: 'Work for India Portal'
+    },
+    {
+      id: 'meity-int-2027',
+      org: 'MeitY',
+      title: 'Digital India Internship Scheme',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-04-30',
+      deadlineLabel: 'Expected ~Apr 2027',
+      urgency: 'WATCH',
+      tracks: ['CS', 'ECE'],
+      featured: false,
+      applyUrl: 'https://www.meity.gov.in',
+      pay: '₹10,000 / month',
+      qualification: '60% marks; BE/BTech/ME/MTech/MSc/MCA/LLB/MBA (AI, cybersecurity, cloud, blockchain).',
+      ageLimit: 'Enrolled students',
+      fee: 'Free',
+      pattern: '2–3 months duration.',
+      cutoff: 'Not applicable.',
+      advt: 'MeitY Official'
+    },
+    {
+      id: 'dpiit-int-2027',
+      org: 'DPIIT',
+      title: 'DPIIT Internship Scheme',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-03-01',
+      deadlineLabel: 'Opens Mar 1, 2027',
+      urgency: 'WATCH',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://unstop.com/blog/government-internships-for-students',
+      pay: '₹10,000 / month',
+      qualification: 'Students meeting DPIIT official guidelines.',
+      ageLimit: 'Enrolled students',
+      fee: 'Free',
+      pattern: 'Check official DPIIT portal on opening.',
+      cutoff: 'Not applicable.',
+      advt: 'DPIIT Annual Call'
+    },
+    {
+      id: 'mea-int-2027',
+      org: 'Ministry of External Affairs',
+      title: 'MEA Internship Program',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-02-28',
+      deadlineLabel: 'Expected ~Feb 2027',
+      urgency: 'WATCH',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://unstop.com/blog/government-internships-for-students',
+      pay: '₹10,000 / month + airfare',
+      qualification: 'Indian graduates/students per MEA notification.',
+      ageLimit: 'Check official MEA call',
+      fee: 'Free',
+      pattern: 'Term-based selection.',
+      cutoff: 'Not applicable.',
+      advt: 'MEA Official'
+    },
+    {
+      id: 'mowcd-int-2027',
+      org: 'MoWCD',
+      title: 'MoWCD Women Internship Batch',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-03-10',
+      deadlineLabel: 'Mar 1–10 (May–Jun Batch)',
+      urgency: 'WATCH',
+      tracks: ['ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://unstop.com/blog/government-internships-for-students',
+      pay: '₹20,000 / month',
+      qualification: 'Check official MoWCD batch criteria.',
+      ageLimit: 'Per MoWCD guidelines',
+      fee: 'Free',
+      pattern: 'May–June cohort.',
+      cutoff: 'Not applicable.',
+      advt: 'MoWCD Official'
+    },
+    {
+      id: 'uidai-int-2027',
+      org: 'UIDAI',
+      title: 'UIDAI Technology & Policy Internship',
+      category: 'Govt Internship',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: '2027-05-01',
+      deadlineLabel: 'Next Call TBA',
+      urgency: 'WATCH',
+      tracks: ['CS', 'ANY_GRAD'],
+      featured: false,
+      applyUrl: 'https://unstop.com/blog/government-internships-for-students',
+      pay: '₹30,000–₹50,000 / month',
+      qualification: 'Check next UIDAI official call.',
+      ageLimit: 'Per UIDAI guidelines',
+      fee: 'Free',
+      pattern: 'TBA.',
+      cutoff: 'Not applicable.',
+      advt: 'UIDAI Call'
+    },
+
+    // PRIVATE JOBS & INTERNSHIPS
+    {
+      id: 'qualcomm-india-2026',
+      org: 'Qualcomm India',
+      title: 'Internships (Summer & 6-Mo) & Early Career HW/SW',
+      category: 'Private',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: null,
+      deadlineLabel: 'Rolling Review',
+      urgency: 'ROLLING',
+      tracks: ['ECE', 'CS'],
+      featured: true,
+      applyUrl: 'https://www.qualcomm.com/company/careers/internships-and-early-in-career-opportunities/india',
+      pay: 'Competitive Industry Stipend / CTC',
+      qualification: 'ECE, EE, CSE, CE, CS. Tracks: HW/VLSI/RTL, SW/Embedded/Linux, Systems/AI. Locations: Bengaluru, Hyderabad, Chennai, Noida.',
+      ageLimit: 'No age bar',
+      fee: 'Free',
+      pattern: 'Online Assessment + Technical Interviews (Digital/RTL, C/C++, OS, DSA).',
+      cutoff: 'No public cutoff; resume + technical screen.',
+      advt: 'Official Qualcomm India Hub'
+    },
+    {
+      id: 'nvidia-india-2026',
+      org: 'NVIDIA India',
+      title: 'Software Engineer Intern & ASIC / DFT / Hardware Careers',
+      category: 'Private',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: null,
+      deadlineLabel: 'Rolling Review',
+      urgency: 'ROLLING',
+      tracks: ['ECE', 'CS'],
+      featured: true,
+      applyUrl: 'https://www.nvidia.com/en-in/about-nvidia/careers/',
+      pay: '~₹80,000–₹1,20,000 / mo (intern est.)',
+      qualification: 'B.E./B.Tech/M.Tech CS/IT/ECE (2026–2028 batch). Skills: C++/Python/DSA/OS/Comp Arch, ASIC/DFT/RTL for HW.',
+      ageLimit: 'No age bar',
+      fee: 'Free',
+      pattern: 'Technical Interviews covering Comp Arch, C++, DSA, Verilog/RTL (for HW tracks).',
+      cutoff: 'Not applicable (unofficial stipend range noted).',
+      advt: 'NVIDIA Official Careers'
+    },
+    {
+      id: 'msft-students-2026',
+      org: 'Microsoft India',
+      title: 'Students, Internships & Early in Profession (SWE / Explore)',
+      category: 'Private',
+      type: 'Internship',
+      vacancies: null,
+      deadlineISO: null,
+      deadlineLabel: 'Rolling Review',
+      urgency: 'ROLLING',
+      tracks: ['CS', 'ECE'],
+      featured: false,
+      applyUrl: 'https://careers.microsoft.com/students/',
+      pay: 'Competitive Microsoft Package',
+      qualification: 'Bachelors/Masters/PhD/MBA; Explore program for 1st/2nd yr students.',
+      ageLimit: 'No age bar',
+      fee: 'Free',
+      pattern: 'Online coding test + technical & design interviews.',
+      cutoff: 'Not applicable.',
+      advt: 'Microsoft Careers Students'
+    },
+    {
+      id: 'micron-india-2026',
+      org: 'Micron Technology India',
+      title: 'Semiconductor Design, Validation & Packaging Roles / Interns',
+      category: 'Private',
+      type: 'Job',
+      vacancies: null,
+      deadlineISO: null,
+      deadlineLabel: 'Rolling Review',
+      urgency: 'ROLLING',
+      tracks: ['ECE'],
+      featured: false,
+      applyUrl: 'https://careers.micron.com',
+      pay: 'Competitive Semiconductor CTC / Stipend',
+      qualification: 'ECE/EE/VLSI/CS graduates & interns. Locations: Hyderabad & Gujarat.',
+      ageLimit: 'No age bar',
+      fee: 'Free',
+      pattern: 'Technical screening + domain interviews.',
+      cutoff: 'Not applicable.',
+      advt: 'Micron Official Careers'
+    },
+    {
+      id: 'intel-india-2026',
+      org: 'Intel India',
+      title: 'HW / SoC / Lab / SerDes Jobs & Internships',
+      category: 'Private',
+      type: 'Job',
+      vacancies: null,
+      deadlineISO: null,
+      deadlineLabel: 'Rolling Review',
+      urgency: 'ROLLING',
+      tracks: ['ECE', 'CS'],
+      featured: false,
+      applyUrl: 'https://intel.wd1.myworkdayjobs.com/en-US/External',
+      pay: 'Competitive Semiconductor CTC / Stipend',
+      qualification: 'ECE/EE/CS/VLSI candidates. Locations: Bengaluru & Hyderabad.',
+      ageLimit: 'No age bar',
+      fee: 'Free',
+      pattern: 'Workday application + Technical interview rounds.',
+      cutoff: 'Not applicable.',
+      advt: 'Intel Workday Official'
+    }
+  ];
+
+  const PRIVATE_CAREERS_HUB = [
+    { name: 'Qualcomm India', focus: 'VLSI · RTL · Embedded · AI', locs: 'BLR, HYD, MAA, NOIDA', url: 'https://careers.qualcomm.com', color: 'bg-blue-600' },
+    { name: 'NVIDIA India', focus: 'ASIC · DFT · GPU · C++/SW', locs: 'BLR, HYD, PUNE', url: 'https://www.nvidia.com/en-in/about-nvidia/careers/', color: 'bg-emerald-600' },
+    { name: 'Microsoft India', focus: 'SWE · Cloud · Explore Intern', locs: 'HYD, BLR, NOIDA', url: 'https://careers.microsoft.com/students/', color: 'bg-sky-600' },
+    { name: 'Micron India', focus: 'Memory Design · Packaging', locs: 'HYD, Gujarat', url: 'https://careers.micron.com', color: 'bg-indigo-600' },
+    { name: 'Intel India', focus: 'SoC · SerDes · Lab Validation', locs: 'BLR, HYD', url: 'https://intel.wd1.myworkdayjobs.com/en-US/External', color: 'bg-cyan-600' },
+    { name: 'Texas Instruments', focus: 'Analog · Digital · Embedded', locs: 'BLR, India', url: 'https://careers.ti.com', color: 'bg-rose-600' },
+    { name: 'AMD India', focus: 'RTL · Verification · GPU/CPU', locs: 'HYD, BLR', url: 'https://careers.amd.com', color: 'bg-slate-800' },
+    { name: 'Arm India', focus: 'CPU Architecture · SoC IP', locs: 'BLR, NOIDA', url: 'https://careers.arm.com', color: 'bg-teal-600' },
+    { name: 'Synopsys', focus: 'EDA · IP · Verification', locs: 'BLR, HYD, NOIDA', url: 'https://careers.synopsys.com', color: 'bg-violet-600' },
+    { name: 'Cadence Design', focus: 'EDA Tools · Analog/Digital', locs: 'NOIDA, BLR, PUNE', url: 'https://careers.cadence.com', color: 'bg-red-600' },
+    { name: 'NXP Semiconductors', focus: 'Automotive · MCU · RF', locs: 'NOIDA, BLR, PUNE', url: 'https://www.nxp.com/company/about-nxp/careers:CAREERS', color: 'bg-amber-600' },
+    { name: 'Bosch India', focus: 'Embedded · Automotive · IoT', locs: 'BLR, HYD, Coimbatore', url: 'https://www.bosch.in/careers/', color: 'bg-red-700' },
+    { name: 'Siemens India', focus: 'Automation · EDA · Software', locs: 'BLR, PUNE, NOIDA', url: 'https://www.siemens.com/in/en/company/jobs.html', color: 'bg-teal-700' },
+    { name: 'Samsung R&D India', focus: 'Modem · AI · Systems SW', locs: 'BLR, NOIDA, DEL', url: 'https://www.samsung.com/in/about-us/careers/', color: 'bg-blue-800' },
+    { name: 'Google Careers', focus: 'SWE · Silicon · Research', locs: 'BLR, HYD, GGN', url: 'https://www.google.com/about/careers/applications/', color: 'bg-indigo-500' },
+    { name: 'Amazon Jobs', focus: 'SDE · Annapurna/HW · Ops', locs: 'HYD, BLR, MAA', url: 'https://www.amazon.jobs', color: 'bg-orange-500' }
+  ];
+
+  // App State
+  let currentView = 'overview';
+  let listMode = 'table';
+  let selectedCategory = 'ALL';
+  let searchQuery = '';
+  let activeDrawerId = null;
+  let statusMap = {};
+  let notesMap = {};
+  let customListings = [];
+  let categoryChartInst = null;
+  let deadlineChartInst = null;
+
+  const STATUS_OPTIONS = ['Not Started', 'Saved', 'Applied', 'Exam / OA', 'Interview', 'Offer'];
+  const KANBAN_COLS = ['Saved', 'Applied', 'Exam / OA', 'Interview', 'Offer'];
+
+  // Safe localStorage helpers
+  function loadStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function saveStorage(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      // Ignore sandbox storage errors gracefully
+    }
+  }
+
+  const DEFAULT_SHEET_ID = '19VXMJnyPP7x7_mz41rc9_k5Ty4K-XbQv-pcgoN1cx_s';
+  const STORAGE_KEY_SHEET = 'careerpulse_sheet_source_v1';
+  let liveSheetOpportunities = null;
+
+  function getAllOpportunities() {
+    const base = Array.isArray(liveSheetOpportunities) && liveSheetOpportunities.length > 0
+      ? liveSheetOpportunities
+      : BASE_OPPORTUNITIES;
+    return [...customListings, ...base];
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+        else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else { cell += ch; }
+      }
+    }
+    if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function inferTracks(text) {
+    const t = (text || '').toLowerCase();
+    const out = [];
+    if (/ece|vlsi|rtl|asic|ee|eee|electrical|electronics|embedded|hardware|soc|fpga/.test(t)) out.push('ECE');
+    if (/cs|it|ai|ml|software|swe|sde|python|c\+\+|mca|data|computer/.test(t)) out.push('CS');
+    if (/any graduate|graduation|degree|mbbs|geology|ug|pg/.test(t)) out.push('ANY_GRAD');
+    if (/diploma|iti|trade|apprentice/.test(t)) out.push('DIPLOMA');
+    if (/exp|experience|officer|deputation/.test(t)) out.push('EXP');
+    return out.length ? out : ['ANY_GRAD'];
+  }
+
+  function buildSheetCsvUrl(rawInput) {
+    const v = (rawInput || DEFAULT_SHEET_ID).trim();
+    if (/^https?:\/\//i.test(v)) {
+      if (v.includes('output=csv') || v.includes('tqx=out:csv')) return v;
+      const m = v.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&sheet=All%20Opportunities`;
+      return v;
+    }
+    return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(v)}/gviz/tq?tqx=out:csv&sheet=All%20Opportunities`;
+  }
+
+  function setSyncUI(state, detailMsg) {
+    const dot = document.getElementById('liveDot');
+    const lbl = document.getElementById('liveSyncLabel');
+    const side = document.getElementById('sidebarSyncStatus');
+    const box = document.getElementById('syncStatusBox');
+    if (state === 'live') {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      if (lbl) lbl.textContent = 'Live Sheet';
+      if (side) { side.textContent = 'Live Sheet Synced'; side.className = 'font-semibold text-emerald-600 dark:text-emerald-400'; }
+      if (box) box.innerHTML = `<strong class="text-emerald-600 dark:text-emerald-400">Live Sync Active:</strong> ${escapeHtml(detailMsg)}`;
+    } else if (state === 'syncing') {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+      if (lbl) lbl.textContent = 'Syncing...';
+      if (side) { side.textContent = 'Syncing...'; side.className = 'font-semibold text-indigo-600 dark:text-indigo-400'; }
+    } else {
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      if (lbl) lbl.textContent = 'Live Sync';
+      if (side) { side.textContent = 'Snapshot (Dec 25)'; side.className = 'font-semibold text-amber-600 dark:text-amber-400'; }
+      if (box && detailMsg) box.innerHTML = `<strong class="text-amber-600 dark:text-amber-400">Snapshot Mode:</strong> ${escapeHtml(detailMsg)}`;
+    }
+  }
+
+  async function syncFromGoogleSheet(silent = true) {
+    const saved = loadStorage(STORAGE_KEY_SHEET, DEFAULT_SHEET_ID);
+    const url = buildSheetCsvUrl(saved);
+    setSyncUI('syncing');
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const csvText = await res.text();
+      if (!csvText || csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
+        throw new Error('Sheet is currently private — enable "Anyone with the link can view" or Publish to web as CSV.');
+      }
+      const rows = parseCSV(csvText).filter(r => r.some(c => c.trim() !== ''));
+      if (rows.length < 2) throw new Error('No data rows found in sheet.');
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      const col = name => headers.findIndex(h => h.includes(name));
+      const iOrg = col('organization'), iTitle = col('post'), iCat = col('category'), iType = col('type'),
+            iVac = col('vacanc'), iDead = col('last date'), iUrg = col('urgency'), iPay = col('pay'),
+            iElig = col('eligib'), iAge = col('age'), iFee = col('fee'), iPat = col('pattern'),
+            iCut = col('cutoff'), iUrl = col('link'), iVer = col('verified');
+      const parsed = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const org = (r[iOrg] || '').trim();
+        const title = (r[iTitle] || '').trim();
+        if (!org && !title) continue;
+        const vacRaw = (r[iVac] || '').replace(/[^0-9]/g, '');
+        const vacNum = vacRaw ? parseInt(vacRaw, 10) : null;
+        const urgRaw = (r[iUrg] || 'OPEN').trim().toUpperCase();
+        const urgency = ['URGENT', 'OPEN', 'ROLLING', 'WATCH'].includes(urgRaw) ? urgRaw : 'OPEN';
+        const qual = (r[iElig] || '').trim();
+        parsed.push({
+          id: 'sheet-' + (org + '-' + title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 48) + '-' + i,
+          org,
+          title,
+          category: (r[iCat] || 'Central Govt').trim(),
+          type: (r[iType] || 'Job').trim(),
+          vacancies: vacNum,
+          deadlineISO: null,
+          deadlineLabel: (r[iDead] || 'Check portal').trim(),
+          urgency,
+          tracks: inferTracks(org + ' ' + title + ' ' + qual),
+          featured: i <= 6,
+          applyUrl: (r[iUrl] || '#').trim(),
+          pay: (r[iPay] || 'Check official portal').trim(),
+          qualification: qual || 'Check official portal',
+          ageLimit: (r[iAge] || 'Check official portal').trim(),
+          fee: (r[iFee] || 'Check official portal').trim(),
+          pattern: (r[iPat] || 'Check official portal').trim(),
+          cutoff: (r[iCut] || 'Not yet published.').trim(),
+          advt: (r[iVer] ? 'Verified ' + r[iVer].trim() : 'Live Sheet')
+        });
+      }
+      if (parsed.length === 0) throw new Error('Parsed 0 rows.');
+      liveSheetOpportunities = parsed;
+      setSyncUI('live', `Loaded ${parsed.length} live rows directly from CareerPulse Live Tracker.`);
+      refreshAllCounts();
+      renderCategoryPills();
+      renderOverview();
+      if (currentView === 'opportunities') applyFilters();
+      if (currentView === 'tracker') renderKanban();
+      if (!silent) showToast(`Synced ${parsed.length} live opportunities`);
+    } catch (err) {
+      setSyncUI('snapshot', 'Showing built-in Dec 25, 2026 snapshot. To enable automatic live sync, open CareerPulse Live Tracker and set Share → Anyone with the link (Viewer).');
+      if (!silent) showToast('Sheet is private — share as Viewer to sync live');
+    }
+  }
+
+  function openSyncModal() {
+    const inp = document.getElementById('sheetSourceInput');
+    if (inp) inp.value = loadStorage(STORAGE_KEY_SHEET, DEFAULT_SHEET_ID);
+    const bd = document.getElementById('syncModalBackdrop');
+    bd.classList.remove('hidden');
+    bd.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+  }
+  function closeSyncModal() {
+    const bd = document.getElementById('syncModalBackdrop');
+    bd.classList.add('hidden');
+    bd.classList.remove('flex');
+  }
+  function saveAndSyncSheet() {
+    const val = (document.getElementById('sheetSourceInput').value || DEFAULT_SHEET_ID).trim();
+    saveStorage(STORAGE_KEY_SHEET, val);
+    syncFromGoogleSheet(false);
+  }
+
+  function getStatus(id) {
+    return statusMap[id] || 'Not Started';
+  }
+
+  function daysLeft(iso) {
+    if (!iso) return null;
+    const t = new Date(TODAY_ISO + 'T00:00:00');
+    const d = new Date(iso + 'T00:00:00');
+    return Math.ceil((d - t) / (1000 * 60 * 60 * 24));
+  }
+
+  function categoryBadgeClass(cat) {
+    const map = {
+      'Central Govt': 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-900',
+      'Andhra Pradesh': 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-900',
+      'Telangana': 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900',
+      'Govt Internship': 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-900',
+      'Private': 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border-violet-200 dark:border-violet-900'
+    };
+    return map[cat] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+  }
+
+  function statusSelectClass(st) {
+    const map = {
+      'Not Started': 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+      'Saved': 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-900',
+      'Applied': 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900',
+      'Exam / OA': 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-900',
+      'Interview': 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border-violet-200 dark:border-violet-900',
+      'Offer': 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900'
+    };
+    return map[st] || map['Not Started'];
+  }
+
+  function urgencyBadge(o) {
+    if (o.urgency === 'URGENT') {
+      const d = daysLeft(o.deadlineISO);
+      const txt = d !== null && d >= 0 ? (d === 0 ? 'Today' : `${d}d left`) : 'Urgent';
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${txt}</span>`;
+    }
+    if (o.urgency === 'ROLLING') {
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">Rolling</span>`;
+    }
+    if (o.urgency === 'WATCH') {
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Watch</span>`;
+    }
+    const d = daysLeft(o.deadlineISO);
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">${d !== null && d > 0 ? d + 'd left' : 'Open'}</span>`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.remove('opacity-0', 'translate-y-2');
+    t.classList.add('opacity-100', 'translate-y-0');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      t.classList.add('opacity-0', 'translate-y-2');
+      t.classList.remove('opacity-100', 'translate-y-0');
+    }, 2200);
+  }
+
+  // Navigation & Theme
+  function toggleSidebar(open) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if (open) {
+      sb.classList.remove('sidebar-closed');
+      sb.classList.add('sidebar-open');
+      bd.classList.remove('hidden');
+    } else {
+      sb.classList.add('sidebar-closed');
+      sb.classList.remove('sidebar-open');
+      bd.classList.add('hidden');
+    }
+  }
+
+  function switchView(view) {
+    currentView = view;
+    ['overview', 'opportunities', 'tracker', 'cutoffs', 'hub'].forEach(v => {
+      const el = document.getElementById('view-' + v);
+      if (el) el.classList.toggle('hidden', v !== view);
+    });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const active = btn.dataset.nav === view;
+      btn.className = active
+        ? 'nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 transition-colors'
+        : 'nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+    });
+    if (view === 'overview') renderCharts();
+    if (view === 'opportunities') applyFilters();
+    if (view === 'tracker') renderKanban();
+    if (view === 'hub') renderCareersHub('');
+    toggleSidebar(false);
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    saveStorage(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+    if (currentView === 'overview') renderCharts();
+  }
+
+  function jumpFilter(target) {
+    selectedCategory = target === 'URGENT' ? 'ALL' : target;
+    document.getElementById('filterUrgency').value = target === 'URGENT' ? 'URGENT' : 'ALL';
+    document.getElementById('filterType').value = 'ALL';
+    document.getElementById('filterTrack').value = 'ALL';
+    document.getElementById('filterStatus').value = 'ALL';
+    renderCategoryPills();
+    switchView('opportunities');
+  }
+
+  function handleGlobalSearch(val) {
+    searchQuery = (val || '').trim().toLowerCase();
+    if (currentView === 'opportunities') {
+      applyFilters();
+    } else if (searchQuery.length > 0 && currentView !== 'hub') {
+      switchView('opportunities');
+    } else if (currentView === 'hub') {
+      renderCareersHub(val);
+    }
+  }
+
+  function setListMode(mode) {
+    listMode = mode;
+    document.getElementById('tableWrapper').classList.toggle('hidden', mode !== 'table');
+    document.getElementById('cardsWrapper').classList.toggle('hidden', mode !== 'cards');
+    const bT = document.getElementById('btnViewTable');
+    const bC = document.getElementById('btnViewCards');
+    const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300';
+    const idleCls = 'px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+    bT.className = mode === 'table' ? activeCls : idleCls;
+    bC.className = mode === 'cards' ? activeCls : idleCls;
+    applyFilters();
+  }
+
+  function resetFilters() {
+    selectedCategory = 'ALL';
+    searchQuery = '';
+    document.getElementById('globalSearch').value = '';
+    document.getElementById('filterType').value = 'ALL';
+    document.getElementById('filterUrgency').value = 'ALL';
+    document.getElementById('filterTrack').value = 'ALL';
+    document.getElementById('filterStatus').value = 'ALL';
+    document.getElementById('sortBy').value = 'deadline';
+    renderCategoryPills();
+    applyFilters();
+  }
+
+  function updateStatus(id, newStatus) {
+    if (newStatus === 'Not Started') {
+      delete statusMap[id];
+    } else {
+      statusMap[id] = newStatus;
+    }
+    saveStorage(STORAGE_KEY_STATUS, statusMap);
+    refreshAllCounts();
+    if (currentView === 'opportunities') applyFilters();
+    if (currentView === 'tracker') renderKanban();
+    showToast(`Status updated to ${newStatus}`);
+  }
+
+  function refreshAllCounts() {
+    const all = getAllOpportunities();
+    const urgent = all.filter(o => o.urgency === 'URGENT').length;
+    const vacancies = all.reduce((acc, o) => acc + (typeof o.vacancies === 'number' ? o.vacancies : 0), 0);
+    const trackedIds = Object.keys(statusMap);
+    const appliedCount = trackedIds.filter(id => ['Applied', 'Exam / OA', 'Interview', 'Offer'].includes(statusMap[id])).length;
+
+    document.getElementById('kpiTotalOpp').textContent = all.length;
+    document.getElementById('kpiUrgent').textContent = urgent;
+    document.getElementById('kpiVacancies').textContent = vacancies.toLocaleString('en-IN');
+    document.getElementById('kpiTracked').textContent = trackedIds.length;
+    document.getElementById('kpiAppliedSub').textContent = `${appliedCount} submitted`;
+
+    document.getElementById('navOppCount').textContent = all.length;
+    document.getElementById('navTrackerCount').textContent = trackedIds.length;
+    document.getElementById('sideUrgentCount').textContent = urgent;
+    document.getElementById('sideCentralCount').textContent = all.filter(o => o.category === 'Central Govt').length;
+    document.getElementById('sideApCount').textContent = all.filter(o => o.category === 'Andhra Pradesh').length;
+    document.getElementById('sideTgCount').textContent = all.filter(o => o.category === 'Telangana').length;
+    document.getElementById('sideGovIntCount').textContent = all.filter(o => o.category === 'Govt Internship').length;
+    document.getElementById('sidePrivCount').textContent = all.filter(o => o.category === 'Private').length;
+  }
+
+  // Overview Render
+  function renderOverview() {
+    const all = getAllOpportunities();
+    const urgentItems = all.filter(o => o.urgency === 'URGENT').sort((a, b) => (a.deadlineISO || '9999').localeCompare(b.deadlineISO || '9999'));
+    document.getElementById('urgentList').innerHTML = urgentItems.slice(0, 6).map(o => `
+      <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+        <div class="min-w-0 cursor-pointer" onclick="openDrawer('${o.id}')">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHtml(o.org)}</span>
+            ${urgencyBadge(o)}
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border ${categoryBadgeClass(o.category)}">${escapeHtml(o.category)}</span>
+          </div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">${escapeHtml(o.title)} &bull; <span class="text-slate-400">${o.vacancies ? o.vacancies.toLocaleString('en-IN') + ' posts' : 'Check portal'}</span></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden md:inline">${escapeHtml(o.deadlineLabel)}</span>
+          <button onclick="openDrawer('${o.id}')" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Details</button>
+          <a href="${escapeHtml(o.applyUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Apply <i data-lucide="external-link" class="w-3 h-3"></i></a>
+        </div>
+      </div>
+    `).join('');
+
+    const featured = all.filter(o => o.featured).slice(0, 6);
+    document.getElementById('spotlightGrid').innerHTML = featured.map(o => renderCardHTML(o)).join('');
+    renderCharts();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderCharts() {
+    if (!window.Chart) return;
+    const isDark = document.documentElement.classList.contains('dark');
+    const tickColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? 'rgba(51,65,85,0.5)' : 'rgba(226,232,240,0.9)';
+    const all = getAllOpportunities();
+
+    const cats = ['Central Govt', 'Andhra Pradesh', 'Telangana', 'Govt Internship', 'Private'];
+    const catCounts = cats.map(c => all.filter(o => o.category === c).length);
+
+    if (categoryChartInst) categoryChartInst.destroy();
+    const ctx1 = document.getElementById('categoryChart').getContext('2d');
+    categoryChartInst = new Chart(ctx1, {
+      type: 'doughnut',
+      data: {
+        labels: cats,
+        datasets: [{
+          data: catCounts,
+          backgroundColor: ['#3b82f6', '#14b8a6', '#10b981', '#0ea5e9', '#8b5cf6'],
+          borderWidth: 2,
+          borderColor: isDark ? '#0f172a' : '#ffffff',
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: tickColor, boxWidth: 10, padding: 14, font: { size: 11, weight: '500' } }
+          }
+        }
+      }
+    });
+
+    const windows = ['≤ 7 Days', '8–30 Days', '31+ Days', 'Rolling', 'Exam Watch'];
+    const winCounts = [
+      all.filter(o => o.urgency === 'URGENT').length,
+      all.filter(o => o.urgency === 'OPEN' && daysLeft(o.deadlineISO) !== null && daysLeft(o.deadlineISO) <= 30).length,
+      all.filter(o => o.urgency === 'OPEN' && daysLeft(o.deadlineISO) !== null && daysLeft(o.deadlineISO) > 30).length,
+      all.filter(o => o.urgency === 'ROLLING').length,
+      all.filter(o => o.urgency === 'WATCH').length
+    ];
+
+    if (deadlineChartInst) deadlineChartInst.destroy();
+    const ctx2 = document.getElementById('deadlineChart').getContext('2d');
+    deadlineChartInst = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: windows,
+        datasets: [{
+          label: 'Opportunities',
+          data: winCounts,
+          backgroundColor: ['#f43f5e', '#4f46e5', '#10b981', '#8b5cf6', '#f59e0b'],
+          borderRadius: 8,
+          maxBarThickness: 42
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, stepSize: 2, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // Category Pills
+  function renderCategoryPills() {
+    const cats = ['ALL', 'Central Govt', 'Andhra Pradesh', 'Telangana', 'Govt Internship', 'Private'];
+    const all = getAllOpportunities();
+    document.getElementById('categoryPills').innerHTML = cats.map(c => {
+      const label = c === 'ALL' ? 'All Sectors' : c;
+      const count = c === 'ALL' ? all.length : all.filter(o => o.category === c).length;
+      const active = selectedCategory === c;
+      return `
+        <button onclick="selectedCategory='${c}'; renderCategoryPills(); applyFilters();"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${active
+            ? 'bg-slate-900 text-white border-slate-900 dark:bg-indigo-600 dark:border-indigo-600'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-800'}">
+          ${escapeHtml(label)}
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">${count}</span>
+        </button>`;
+    }).join('');
+  }
+
+  // Filtering
+  function getFilteredOpportunities() {
+    const typeF = document.getElementById('filterType').value;
+    const urgF = document.getElementById('filterUrgency').value;
+    const trackF = document.getElementById('filterTrack').value;
+    const statusF = document.getElementById('filterStatus').value;
+    const sortBy = document.getElementById('sortBy').value;
+
+    let list = getAllOpportunities().filter(o => {
+      if (selectedCategory !== 'ALL' && o.category !== selectedCategory) return false;
+      if (typeF !== 'ALL' && o.type !== typeF) return false;
+      if (urgF !== 'ALL' && o.urgency !== urgF) return false;
+      if (trackF !== 'ALL' && !(o.tracks || []).includes(trackF)) return false;
+      if (statusF !== 'ALL' && getStatus(o.id) !== statusF) return false;
+      if (searchQuery) {
+        const hay = `${o.org} ${o.title} ${o.category} ${o.type} ${o.qualification} ${o.pay} ${o.advt}`.toLowerCase();
+        if (!hay.includes(searchQuery)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (sortBy === 'vacancies') return (b.vacancies || 0) - (a.vacancies || 0);
+      if (sortBy === 'org') return a.org.localeCompare(b.org);
+      if (sortBy === 'status') return getStatus(a.id).localeCompare(getStatus(b.id));
+      // Deadline soonest (null/rolling last)
+      const ad = a.deadlineISO || '9999-12-31';
+      const bd = b.deadlineISO || '9999-12-31';
+      return ad.localeCompare(bd);
+    });
+    return list;
+  }
+
+  function renderCardHTML(o) {
+    const st = getStatus(o.id);
+    return `
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-800 transition-all">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${categoryBadgeClass(o.category)}">${escapeHtml(o.category)}</span>
+            ${urgencyBadge(o)}
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-snug cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400" onclick="openDrawer('${o.id}')">${escapeHtml(o.org)}</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2 cursor-pointer" onclick="openDrawer('${o.id}')">${escapeHtml(o.title)}</p>
+          <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2.5">
+            <div>
+              <div class="text-slate-400 text-[10px] uppercase font-semibold">Vacancies</div>
+              <div class="font-semibold text-slate-800 dark:text-slate-100 mt-0.5">${o.vacancies ? o.vacancies.toLocaleString('en-IN') : 'Rolling / Check'}</div>
+            </div>
+            <div>
+              <div class="text-slate-400 text-[10px] uppercase font-semibold">Deadline</div>
+              <div class="font-semibold text-slate-800 dark:text-slate-100 mt-0.5 truncate" title="${escapeHtml(o.deadlineLabel)}">${escapeHtml(o.deadlineLabel)}</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5 line-clamp-2">${escapeHtml(o.pay)}</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <select onchange="updateStatus('${o.id}', this.value)" class="px-2 py-1 rounded-lg text-[11px] font-semibold border outline-none cursor-pointer ${statusSelectClass(st)}">
+            ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          </select>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openDrawer('${o.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Details</button>
+            <a href="${escapeHtml(o.applyUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Apply <i data-lucide="external-link" class="w-3 h-3"></i></a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function applyFilters() {
+    const list = getFilteredOpportunities();
+    document.getElementById('oppSubtitle').textContent = `Showing ${list.length} of ${getAllOpportunities().length} verified opportunities`;
+    const empty = document.getElementById('emptyState');
+    const tblWrap = document.getElementById('tableWrapper');
+    const crdWrap = document.getElementById('cardsWrapper');
+
+    if (list.length === 0) {
+      empty.classList.remove('hidden');
+      tblWrap.classList.add('hidden');
+      crdWrap.classList.add('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    tblWrap.classList.toggle('hidden', listMode !== 'table');
+    crdWrap.classList.toggle('hidden', listMode !== 'cards');
+
+    document.getElementById('oppTableBody').innerHTML = list.map(o => {
+      const st = getStatus(o.id);
+      return `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="px-4 py-3.5 max-w-[260px]">
+            <button onclick="openDrawer('${o.id}')" class="text-left group">
+              <div class="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">${escapeHtml(o.org)}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">${escapeHtml(o.title)}</div>
+            </button>
+          </td>
+          <td class="px-3 py-3.5 whitespace-nowrap">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${categoryBadgeClass(o.category)}">${escapeHtml(o.category)}</span>
+            <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(o.type)}</div>
+          </td>
+          <td class="px-3 py-3.5 text-right font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+            ${o.vacancies ? o.vacancies.toLocaleString('en-IN') : '<span class="text-xs font-normal text-slate-400">Rolling</span>'}
+          </td>
+          <td class="px-3 py-3.5 whitespace-nowrap">
+            <div>${urgencyBadge(o)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-[140px] truncate" title="${escapeHtml(o.deadlineLabel)}">${escapeHtml(o.deadlineLabel)}</div>
+          </td>
+          <td class="px-3 py-3.5 max-w-[220px]">
+            <div class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(o.qualification)}</div>
+          </td>
+          <td class="px-3 py-3.5 whitespace-nowrap">
+            <select onchange="updateStatus('${o.id}', this.value)" class="px-2 py-1 rounded-lg text-[11px] font-semibold border outline-none cursor-pointer ${statusSelectClass(st)}">
+              ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-4 py-3.5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openDrawer('${o.id}')" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" title="Inspect details">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
+              <a href="${escapeHtml(o.applyUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                Apply <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    crdWrap.innerHTML = list.map(o => renderCardHTML(o)).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // Kanban Tracker
+  function renderKanban() {
+    const all = getAllOpportunities();
+    const board = document.getElementById('kanbanBoard');
+    const colColors = {
+      'Saved': 'border-amber-300 dark:border-amber-800',
+      'Applied': 'border-indigo-300 dark:border-indigo-800',
+      'Exam / OA': 'border-sky-300 dark:border-sky-800',
+      'Interview': 'border-violet-300 dark:border-violet-800',
+      'Offer': 'border-emerald-300 dark:border-emerald-800'
+    };
+    board.innerHTML = KANBAN_COLS.map(col => {
+      const items = all.filter(o => getStatus(o.id) === col);
+      return `
+        <div class="bg-slate-100/70 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col min-h-[260px]">
+          <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b-2 ${colColors[col]}">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">${col}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-xs">${items.length}</span>
+          </div>
+          <div class="space-y-2.5 flex-1">
+            ${items.length === 0 ? `<div class="text-center text-[11px] text-slate-400 py-8 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">No items yet</div>` : items.map(o => `
+              <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 shadow-xs">
+                <div class="flex items-start justify-between gap-2">
+                  <button onclick="openDrawer('${o.id}')" class="text-left text-xs font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400">${escapeHtml(o.org)}</button>
+                  <a href="${escapeHtml(o.applyUrl)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:opacity-75" title="Open official portal"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(o.title)}</p>
+                ${notesMap[o.id] ? `<div class="mt-2 text-[10px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 rounded-lg px-2 py-1 truncate">${escapeHtml(notesMap[o.id])}</div>` : ''}
+                <div class="mt-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[10px] text-slate-400 truncate">${escapeHtml(o.deadlineLabel)}</span>
+                  <select onchange="updateStatus('${o.id}', this.value)" class="text-[10px] font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-1.5 py-0.5 outline-none">
+                    ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${col === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // Careers Hub
+  function renderCareersHub(q) {
+    const filter = (q || '').trim().toLowerCase();
+    const list = PRIVATE_CAREERS_HUB.filter(c => !filter || `${c.name} ${c.focus} ${c.locs}`.toLowerCase().includes(filter));
+    document.getElementById('careersHubGrid').innerHTML = list.map(c => `
+      <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer"
+        class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-700 transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl ${c.color} text-white font-bold text-sm flex items-center justify-center shadow-xs">${escapeHtml(c.name.slice(0,2).toUpperCase())}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors"></i>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(c.name)}</h3>
+          <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">${escapeHtml(c.focus)}</p>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="truncate">${escapeHtml(c.locs)}</span>
+          <span class="font-semibold text-slate-700 dark:text-slate-300 shrink-0">Official &rarr;</span>
+        </div>
+      </a>`).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // Slide-Over Drawer
+  function openDrawer(id) {
+    const o = getAllOpportunities().find(x => x.id === id);
+    if (!o) return;
+    activeDrawerId = id;
+    const st = getStatus(id);
+    const note = notesMap[id] || '';
+
+    document.getElementById('drawerBadges').innerHTML = `
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${categoryBadgeClass(o.category)}">${escapeHtml(o.category)}</span>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(o.type)}</span>
+      ${urgencyBadge(o)}
+    `;
+    document.getElementById('drawerTitle').textContent = o.title;
+    document.getElementById('drawerOrg').textContent = `${o.org}${o.advt ? ' • ' + o.advt : ''}`;
+    document.getElementById('drawerApplyBtn').href = o.applyUrl;
+
+    const delBtn = document.getElementById('drawerDeleteBtn');
+    const isCustom = customListings.some(c => c.id === id);
+    delBtn.classList.toggle('hidden', !isCustom);
+    delBtn.onclick = () => deleteCustomListing(id);
+
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] font-semibold uppercase text-slate-400">Vacancies</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${o.vacancies ? o.vacancies.toLocaleString('en-IN') : 'Rolling / Not specified'}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] font-semibold uppercase text-slate-400">Deadline / Window</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${escapeHtml(o.deadlineLabel)}</div>
+        </div>
+        <div class="col-span-2 p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+          <div class="text-[10px] font-semibold uppercase text-indigo-600 dark:text-indigo-400">Pay / Stipend</div>
+          <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">${escapeHtml(o.pay)}</div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Educational Qualification & Eligibility</h4>
+          <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(o.qualification)}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Age Limit</h4>
+            <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(o.ageLimit || 'Check official notification')}</p>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Application Fee</h4>
+            <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(o.fee || 'Check official notification')}</p>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exam Pattern / Selection Process</h4>
+          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(o.pattern || 'Check official notification')}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50">
+          <h4 class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">Official Cutoffs / Benchmarks</h4>
+          <p class="text-xs text-amber-900/90 dark:text-amber-200 leading-relaxed">${escapeHtml(o.cutoff || 'Official cutoffs not yet published.')}</p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Application Status</label>
+          <select id="drawerStatusSelect" onchange="updateStatus('${o.id}', this.value)" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer ${statusSelectClass(st)}">
+            ${STATUS_OPTIONS.map(opt => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Personal Notes (Auto-saved)</label>
+          <textarea id="drawerNotesInput" rows="3" placeholder="Add preparation notes, login/OTR reminders, referral contact, or document checklist..."
+            oninput="saveNote('${o.id}', this.value)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-indigo-500">${escapeHtml(note)}</textarea>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('drawerBackdrop').classList.remove('hidden');
+    const dr = document.getElementById('detailDrawer');
+    dr.classList.remove('drawer-exit');
+    dr.classList.add('drawer-enter');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawerBackdrop').classList.add('hidden');
+    const dr = document.getElementById('detailDrawer');
+    dr.classList.remove('drawer-enter');
+    dr.classList.add('drawer-exit');
+    activeDrawerId = null;
+  }
+
+  function saveNote(id, val) {
+    if (val.trim()) notesMap[id] = val;
+    else delete notesMap[id];
+    saveStorage(STORAGE_KEY_NOTES, notesMap);
+  }
+
+  // Custom Listing Modal
+  function openAddModal() {
+    const bd = document.getElementById('addModalBackdrop');
+    bd.classList.remove('hidden');
+    bd.classList.add('flex');
+  }
+  function closeAddModal() {
+    const bd = document.getElementById('addModalBackdrop');
+    bd.classList.add('hidden');
+    bd.classList.remove('flex');
+  }
+  function submitCustomListing(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const iso = fd.get('deadlineISO') || '';
+    const d = daysLeft(iso);
+    const urgency = !iso ? 'ROLLING' : (d !== null && d <= 7 ? 'URGENT' : 'OPEN');
+    const item = {
+      id: 'custom-' + Date.now(),
+      org: fd.get('org').trim(),
+      title: fd.get('title').trim(),
+      category: fd.get('category'),
+      type: fd.get('type'),
+      vacancies: null,
+      deadlineISO: iso || null,
+      deadlineLabel: iso || 'Rolling / Open',
+      urgency,
+      tracks: ['ECE', 'CS', 'ANY_GRAD'],
+      featured: false,
+      applyUrl: fd.get('applyUrl').trim(),
+      pay: fd.get('pay').trim() || 'Check official portal',
+      qualification: fd.get('qualification').trim() || 'Custom listing added by you.',
+      ageLimit: 'Check official portal',
+      fee: 'Check official portal',
+      pattern: 'Check official portal',
+      cutoff: 'Custom listing.',
+      advt: 'Custom Entry'
+    };
+    customListings.unshift(item);
+    saveStorage(STORAGE_KEY_CUSTOM, customListings);
+    statusMap[item.id] = 'Saved';
+    saveStorage(STORAGE_KEY_STATUS, statusMap);
+    e.target.reset();
+    closeAddModal();
+    refreshAllCounts();
+    renderCategoryPills();
+    renderOverview();
+    if (currentView === 'opportunities') applyFilters();
+    if (currentView === 'tracker') renderKanban();
+    showToast('Custom opportunity added & saved');
+  }
+  function deleteCustomListing(id) {
+    customListings = customListings.filter(c => c.id !== id);
+    delete statusMap[id];
+    delete notesMap[id];
+    saveStorage(STORAGE_KEY_CUSTOM, customListings);
+    saveStorage(STORAGE_KEY_STATUS, statusMap);
+    saveStorage(STORAGE_KEY_NOTES, notesMap);
+    closeDrawer();
+    refreshAllCounts();
+    renderCategoryPills();
+    renderOverview();
+    if (currentView === 'opportunities') applyFilters();
+    if (currentView === 'tracker') renderKanban();
+    showToast('Custom opportunity removed');
+  }
+
+  // CSV Export
+  function exportCSV(trackedOnly = false) {
+    const rows = trackedOnly
+      ? getAllOpportunities().filter(o => statusMap[o.id])
+      : getFilteredOpportunities();
+    if (rows.length === 0) {
+      showToast('No opportunities to export');
+      return;
+    }
+    const headers = ['Organization', 'Title', 'Category', 'Type', 'Vacancies', 'Deadline', 'Status', 'Pay_Stipend', 'Official_URL', 'Notes'];
+    const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = [
+      headers.join(','),
+      ...rows.map(o => [
+        o.org, o.title, o.category, o.type, o.vacancies ?? '', o.deadlineLabel, getStatus(o.id), o.pay, o.applyUrl, notesMap[o.id] || ''
+      ].map(csvCell).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = trackedOnly ? 'careerpulse_tracked.csv' : 'careerpulse_opportunities.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${rows.length} rows to CSV`);
+  }
+
+  // Initialize
+  function init() {
+    statusMap = loadStorage(STORAGE_KEY_STATUS, {});
+    notesMap = loadStorage(STORAGE_KEY_NOTES, {});
+    customListings = loadStorage(STORAGE_KEY_CUSTOM, []);
+    const theme = loadStorage(STORAGE_KEY_THEME, 'light');
+    if (theme === 'dark') document.documentElement.classList.add('dark');
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeAddModal();
+        closeSyncModal();
+      }
+    });
+
+    setListMode('table');
+    refreshAllCounts();
+    renderCategoryPills();
+    renderOverview();
+    renderCareersHub('');
+    switchView('overview');
+    syncFromGoogleSheet(true);
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
